@@ -37,13 +37,13 @@ body { font-family: var(--font-ui); font-size: 13px; color: var(--fg); user-sele
 .pet.held .body-wrap { transform: rotate(-8deg) scaleY(1.06); }
 @keyframes step { from { transform: translateY(0); } to { transform: translateY(-3px); } }
 @keyframes hop { 0%, 100% { transform: translateY(0) scaleY(1); } 15% { transform: translateY(0) scaleY(.9); } 50% { transform: translateY(-14px) scaleY(1.05); } }
-.zz { position: absolute; top: -6px; right: -8px; font-family: var(--font-cute); font-weight: 700; color: #4E5A51; font-size: 16px; display: none; text-shadow: 0 0 3px #fff; }
+.zz { position: absolute; top: 8px; right: -16px; font-family: var(--font-cute); font-weight: 700; color: #4E5A51; font-size: 16px; display: none; text-shadow: 0 0 3px #fff; }
 .pet.sleep .zz { display: block; animation: float 2s ease-in-out infinite; }
 @keyframes float { 50% { transform: translate(3px, -5px); } }
 
 .tag { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); white-space: nowrap;
   font-size: 11px; color: #2E3330; background: rgba(255,255,255,.92); border: 1px solid #C9D0CA; border-radius: 999px; padding: 0 7px;
-  font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .2s; }
+  font-variant-numeric: tabular-nums; opacity: .9; transition: opacity .2s; }
 .pet.me .tag { background: #F5C542; border-color: #C79C1F; color: #3A2E00; font-weight: 700; opacity: .95; }
 .pet:hover .tag, .pet.held .tag { opacity: 1; }
 .pet.busy .tag { opacity: 1; background: #26231F; border-color: #26231F; color: #FFFFFF; font-weight: 700; }

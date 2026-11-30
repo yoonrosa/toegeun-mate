@@ -76,15 +76,15 @@
     return pick(LINES[status]);
   }
 
-  function myTag() {
+  // 펫 머리 위 이름표: 이름 + 퇴근까지 남은 시간 (나·친구 공통)
+  function tagText(nm, s, off, isMe) {
     const t = nowMin();
-    const s = me.status;
-    const nm = S.name || '나';
-    if (s === 'work') return nm + ' · 퇴근까지 ' + dur(S.off - t);
+    if (s === 'work') return nm + ' · 퇴근까지 ' + dur(off - t);
     if (s === 'lunch') return nm + ' · 점심시간';
-    if (s === 'ot') return nm + ' · 야근 ' + dur(Math.max(0, t - S.off)) + '째';
-    return nm + ' · 퇴근 시간 지났어요';
+    if (s === 'ot') return nm + ' · 야근 ' + dur(Math.max(0, t - off)) + '째';
+    return nm + (isMe ? ' · 퇴근 시간 지났어요' : ' · 퇴근');
   }
+  const myTag = () => tagText(S.name || '나', me.status, S.off, true);
 
   let statusesReady = false;
   function updateStatuses() {
@@ -108,7 +108,7 @@
       }
       f.pet.status = fs;
       f.statusKnown = true;
-      f.pet.setTag(f.busy ? f.name + ' · 회의 중' : f.name);
+      f.pet.setTag(f.busy ? f.name + ' · 회의 중' : tagText(f.name, fs, f.off, false));
     }
     statusesReady = true;
     if (panelMode === 'friends') refreshFriendsPanel();
