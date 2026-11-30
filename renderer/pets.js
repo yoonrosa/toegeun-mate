@@ -64,6 +64,13 @@ class Pet {
 
   cheer(ms = 1200) { this.cheerUntil = performance.now() + ms; }
 
+  // 목표 위치까지 뛰어간 뒤 cb 실행 (최대 4초)
+  goTo(x, cb) {
+    this.goal = Math.max(0, Math.min(window.innerWidth - PW, x));
+    this.goalCb = cb;
+    this.goalUntil = performance.now() + 4000;
+  }
+
   remove() { this.el.remove(); }
 
   chooseAction() {
@@ -100,6 +107,17 @@ class Pet {
           this.y = 0; this.vy = 0; this.vx = 0;
           if (this.falling) { this.falling = false; this.say(pick(LINES.drop), 1600); }
         }
+      } else if (this.goal != null) {
+        const dx = this.goal - this.x;
+        if (Math.abs(dx) < 8 || now > this.goalUntil) {
+          const cb = this.goalCb;
+          this.goal = null;
+          this.goalCb = null;
+          if (cb) cb();
+        } else {
+          this.dir = dx > 0 ? 1 : -1;
+          this.x += this.dir * Math.min(Math.abs(dx), 160 * dt);
+        }
       } else if (this.action === 'walk' && now >= this.cheerUntil) {
         this.x += this.dir * (this.status === 'ot' ? 16 : 38) * dt;
         if (this.x < 0) { this.x = 0; this.dir = 1; }
@@ -113,7 +131,7 @@ class Pet {
     if (now > this.bubbleUntil) this.bubble.classList.remove('show');
 
     const cheering = now < this.cheerUntil;
-    const cls = 'pet ' + (cheering ? 'cheer' : this.action) +
+    const cls = 'pet ' + (this.goal != null ? 'walk' : cheering ? 'cheer' : this.action) +
       (this.isMe ? ' me' : '') +
       (this.busy ? ' busy' : '') +
       (this.status === 'ot' ? ' slump' : '') +

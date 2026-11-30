@@ -196,38 +196,48 @@
   function targetPet(id) { return id === S.clientId ? me : friends.get(id)?.pet; }
   function nameOf(id) { return id === S.clientId ? '나' : (friends.get(id)?.name || '친구'); }
 
+  // 말풍선은 '말한 사람' 펫 위에 떠요. 보낸 펫이 받는 펫 옆으로 달려가서 말하고, 받는 펫은 놀라서 뛰어요.
+  // 화면에 따라 받는 사람 표시: 내가 받으면 '나에게', 아니면 'OO 님에게'
+  const toLabel = (id) => (id === S.clientId ? '나에게' : nameOf(id) + ' 님에게');
+
+  function deliver(fromPet, toPet, line, label, reaction) {
+    const run = () => {
+      if (fromPet) fromPet.say(line, 4500, label);
+      if (toPet) {
+        toPet.cheer(1300);
+        if (reaction) setTimeout(() => toPet.say(reaction, 2200), 900);
+      }
+    };
+    if (fromPet && toPet && fromPet !== toPet) fromPet.goTo(toPet.x + (fromPet.x < toPet.x ? -62 : 62), run);
+    else run();
+  }
+
   function onPoke(p) {
-    const pet = targetPet(p.to);
+    const toPet = targetPet(p.to);
+    const fromPet = targetPet(p.from);
     const from = String(p.fromName || '친구').slice(0, 8);
-    if (!pet) return;
+    if (!toPet && !fromPet) return;
     if (p.to === S.clientId && busy) missed.poke++;
-    pet.cheer(1300);
-    pet.say('앗, 찔렸다', 2500, from + ' 님이 찔렀어요');
+    deliver(fromPet, toPet, '콕', toLabel(p.to), '앗, 찔렸다');
     addLog(p.to === S.clientId ? from + ' 님이 나를 찔렀어요' : from + ' 님이 ' + nameOf(p.to) + ' 님을 찔렀어요');
   }
 
   function onMsg(p) {
-    const pet = targetPet(p.to);
+    const toPet = targetPet(p.to);
+    const fromPet = targetPet(p.from);
     const from = String(p.fromName || '친구').slice(0, 8);
     const text = clip(p.text || '', 20);
-    if (!pet || !text) return;
+    if (!text || (!toPet && !fromPet)) return;
     if (p.to === S.clientId && busy) missed.msg++;
-    pet.cheer(900);
-    pet.say(text, 4500, from + ' 님의 한마디');
-    addLog(from + ' → ' + nameOf(p.to) + ': "' + text + '"');
+    deliver(fromPet, toPet, text, toLabel(p.to));
+    addLog(from + ' → ' + (p.to === S.clientId ? '나' : nameOf(p.to)) + ': "' + text + '"');
   }
 
   function sendPoke(id) {
     const f = friends.get(id);
     if (!f) return;
-    if (f.busy) {
-      f.pet.say('회의 중이에요. 끝나면 알려 줄게요', 2800);
-      addLog(f.name + ' 님을 찔렀어요 (회의 중)');
-    } else {
-      f.pet.cheer(1300);
-      f.pet.say('앗, 찔렸다', 2500, (S.name || '나') + ' 님이 찔렀어요');
-      addLog(f.name + ' 님을 찔렀어요');
-    }
+    deliver(me, f.pet, '콕', f.name + ' 님에게', f.busy ? '회의 중이에요…' : '앗, 찔렸다');
+    addLog(f.name + ' 님을 찔렀어요' + (f.busy ? ' (회의 중)' : ''));
     channel?.send({ type: 'broadcast', event: 'poke', payload: { from: S.clientId, fromName: S.name, to: id } });
   }
 
@@ -235,7 +245,7 @@
     const f = friends.get(id);
     text = clip(text.trim(), 20);
     if (!f || !text) return;
-    f.pet.say(text, 4500, (S.name || '나') + ' 님의 한마디');
+    deliver(me, f.pet, text, f.name + ' 님에게');
     addLog(f.name + ' 님에게: "' + text + '"' + (f.busy ? ' (회의 중)' : ''));
     channel?.send({ type: 'broadcast', event: 'msg', payload: { from: S.clientId, fromName: S.name, to: id, text } });
   }
