@@ -1,0 +1,50 @@
+{
+    "name": "toegeun-mate",
+    "productName": "ToegeunMate",
+    "version": "0.2.0",
+    "description": "바탕화면 업무 친구 펫",
+    "main": "main.js",
+    "private": true,
+    "scripts": {
+        "start": "electron .",
+        "dist:win": "electron-builder --win",
+        "dist:mac": "electron-builder --mac",
+        "release": "electron-builder --win --publish always"
+    },
+    "dependencies": {
+        "@fontsource/gaegu": "^5.3.0",
+        "@supabase/supabase-js": "^2.119.2",
+        "electron-updater": "^6.8.11"
+    },
+    "devDependencies": {
+        "electron": "^45.5.0",
+        "electron-builder": "^26.18.0"
+    },
+    "build": {
+        "appId": "com.toegeunmate.app",
+        "productName": "ToegeunMate",
+        "files": [
+            "main.js",
+            "preload.js",
+            "renderer/**/*",
+            "package.json"
+        ],
+        "win": {
+            "target": "nsis"
+        },
+        "mac": {
+            "target": "dmg"
+        },
+        "nsis": {
+            "oneClick": true
+        },
+        "publish": [
+            {
+                "provider": "github",
+                "owner": "yoonrosa",
+                "repo": "toegeun-mate",
+                "releaseType": "release"
+            }
+        ]
+    }
+}
