@@ -1,7 +1,7 @@
 {
     "name": "toegeun-mate",
     "productName": "ToegeunMate",
-    "version": "0.2.3",
+    "version": "0.3.0",
     "description": "바탕화면 업무 친구 펫",
     "main": "main.js",
     "private": true,
